@@ -1,0 +1,36 @@
+# Independent verification: DuckDB recomputes the results from the raw bronze CSV and compares them with the
+# Spark gold exports, then checks bronze sums against the SNCF API. Fails (exit 1) if any check fails.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sncf-verify-duckdb
+  labels: {app: sncf-tgv, component: verify}
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app: sncf-tgv, component: verify}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: verify
+          image: python:3.13-slim
+          command: ["sh", "-c"]
+          args:
+            - pip install --quiet --no-cache-dir --root-user-action=ignore duckdb==2.0.1 && python /src/verify_duckdb.py
+          envFrom:
+            - configMapRef: {name: sncf-config}
+            - secretRef: {name: s3-credentials}
+          env:
+            - name: KUBERNETES_NAMESPACE
+              valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+            - {name: HOME, value: /tmp}
+          resources:
+            requests: {cpu: 250m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          volumeMounts:
+            - {name: src, mountPath: /src, readOnly: true}
+      volumes:
+        - name: src
+          configMap: {name: sncf-verify}
