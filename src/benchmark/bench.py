@@ -41,9 +41,15 @@ def log(msg):
 
 
 # ------------------------------------------------------------------ child processes: one measurement each
+MEM_CAP_MB = int(os.environ.get("MEM_CAP_MB", "900"))
+
+
 def child(engine, path, extra):
     t0 = time.perf_counter()
     if engine == "pandas":
+        # Address-space cap: pandas raises MemoryError instead of triggering the cgroup OOM killer, which
+        # kills every process of the container (memory.oom.group) and therefore the whole benchmark.
+        resource.setrlimit(resource.RLIMIT_AS, (MEM_CAP_MB << 20, MEM_CAP_MB << 20))
         import pandas as pd
         t = pd.read_csv(path, sep=";", low_memory=False)
         t1 = time.perf_counter()
@@ -61,6 +67,7 @@ def child(engine, path, extra):
     elif engine.startswith("duckdb"):
         import duckdb
         con = duckdb.connect()
+        con.execute(f"SET memory_limit = '{MEM_CAP_MB}MB'")  # DuckDB spills to disk beyond this limit
         src = (f"read_parquet('{path}')" if path.endswith(".parquet")
                else f"read_csv('{path}', delim=';', header=true, quote='\"', escape='\"', strict_mode=false)")
         t1 = time.perf_counter()
@@ -88,7 +95,8 @@ def measure(engine, path, extra=""):
         p = subprocess.run([sys.executable, __file__, "child", engine, path, extra],
                            capture_output=True, text=True, timeout=1800)
         if p.returncode != 0:
-            reason = "OOM-killed" if p.returncode in (-9, 137) else f"exit {p.returncode}"
+            reason = ("OOM-killed" if p.returncode in (-9, 137) else
+                      f"MemoryError (> {MEM_CAP_MB} MB)" if "MemoryError" in p.stderr else f"exit {p.returncode}")
             log(f"{engine} {os.path.basename(path)} {extra}: FAILED ({reason}) {p.stderr.strip()[-200:]}")
             return {"status": reason}
         runs.append(json.loads(p.stdout.strip().splitlines()[-1]))
