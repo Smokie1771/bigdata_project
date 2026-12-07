@@ -92,8 +92,10 @@ def child(engine, path, extra):
 def measure(engine, path, extra=""):
     runs = []
     for _ in range(REPS):
+        # One BLAS thread: OpenBLAS otherwise reserves per-thread buffers that exceed the address-space cap
+        env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
         p = subprocess.run([sys.executable, __file__, "child", engine, path, extra],
-                           capture_output=True, text=True, timeout=1800)
+                           capture_output=True, text=True, timeout=1800, env=env)
         if p.returncode != 0:
             reason = ("OOM-killed" if p.returncode in (-9, 137) else
                       f"MemoryError (> {MEM_CAP_MB} MB)" if "MemoryError" in p.stderr else f"exit {p.returncode}")
