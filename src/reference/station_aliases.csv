@@ -1,0 +1,15 @@
+station_regularite;station_referentiel;justification
+BELLEGARDE (AIN);Bellegarde-sur-Valserine;nom administratif de la gare de Bellegarde (Ain)
+DIJON VILLE;Dijon;gare principale de Dijon (ex-Dijon-Ville)
+LA ROCHELLE VILLE;La Rochelle;gare principale de La Rochelle (ex-La Rochelle-Ville)
+LE CREUSOT MONTCEAU MONTCHANIN;Le Creusot - Montceau-les-Mines - Montchanin TGV;gare TGV (et non Le Creusot centre)
+LILLE;Lille Flandres;terminus des TGV Paris-Lille (Lille Europe a 600 m, ecart de distance negligeable)
+MACON LOCHE;Mâcon Loché TGV;gare TGV (et non Macon centre)
+MARNE LA VALLEE;Marne-la-Vallée Chessy;seule gare TGV de Marne-la-Vallee
+MONTPELLIER;Montpellier Saint-Roch;gare centrale (Sud de France ouverte en 2018, minoritaire)
+MULHOUSE VILLE;Mulhouse;gare principale de Mulhouse
+NICE VILLE;Nice;gare principale de Nice (ex-Nice-Ville)
+PARIS LYON;Paris Gare de Lyon;nom complet de la gare
+PARIS NORD;Paris Gare du Nord;nom complet de la gare
+PARIS VAUGIRARD;Paris Montparnasse;Vaugirard = hall 3 de Paris Montparnasse
+VALENCE ALIXAN TGV;Valence TGV Rhône-Alpes Sud;gare TGV d'Alixan

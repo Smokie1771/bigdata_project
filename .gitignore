@@ -1,0 +1,9 @@
+# Data stays in S3 (see README), never in git
+*.csv
+!src/reference/*.csv
+*.parquet
+*.env
+logs/
+__pycache__/
+.ipynb_checkpoints/
+report/build/
