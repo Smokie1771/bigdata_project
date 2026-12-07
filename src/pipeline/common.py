@@ -33,7 +33,7 @@ def spark_session(app: str) -> SparkSession:
         SparkSession.builder.appName(app)
         .master(os.environ.get("SPARK_MASTER", "local[2]"))
         .config("spark.driver.memory", os.environ.get("SPARK_DRIVER_MEMORY", "640m"))
-        # 3 MB of input: the 200 default shuffle partitions only add scheduling overhead (measured in bench)
+        # 3 MB of input: 200 shuffle partitions are pointless; measured gain of 4 vs 200 is small (bench, part C)
         .config("spark.sql.shuffle.partitions", os.environ.get("SHUFFLE_PARTITIONS", "4"))
         .config("spark.sql.session.timeZone", "UTC")
         # S3 (SeaweedFS) with Onyxia temporary STS credentials
