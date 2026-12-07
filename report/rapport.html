@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ponctualité des TGV 2018-2025 - Ecosystème Big Data II</title>
+<style>
+  @page { size: A4; margin: 11mm 12mm 11mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 8.4pt; line-height: 1.3; color: #191919; margin: 0; }
+  h1 { font-size: 14pt; margin: 0 0 1mm; }
+  h2 { font-size: 10.2pt; margin: 3mm 0 1.2mm; padding-bottom: .6mm; border-bottom: 1.2px solid #257de0; color: #0f3d73; }
+  h3 { font-size: 9pt; margin: 2mm 0 .8mm; }
+  p { margin: 0 0 1.4mm; text-align: justify; }
+  ul { margin: 0 0 1.4mm; padding-left: 4.5mm; }
+  li { margin-bottom: .5mm; }
+  .meta { color: #444; font-size: 8.2pt; margin-bottom: 1.5mm; }
+  .meta b { color: #191919; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 7.6pt; }
+  table { border-collapse: collapse; width: 100%; margin: .8mm 0 1.6mm; font-size: 7.7pt; }
+  th, td { border-bottom: .6px solid #d6d6d6; padding: .55mm 1.2mm; text-align: left; vertical-align: top; }
+  th { background: #f1f5fa; font-weight: 600; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  .cols { display: flex; gap: 4mm; }
+  .cols > div { flex: 1; min-width: 0; }
+  figure { margin: 0 0 1.2mm; }
+  figure img { width: 100%; display: block; }
+  figcaption { font-size: 7.3pt; color: #555; margin-top: .4mm; }
+  .box { border: 1px solid #cfd9e6; background: #f7fafd; border-radius: 2mm; padding: 1.5mm 2.2mm; margin: 1mm 0 1.8mm; }
+  .page { }
+  figure, table, .flow, .box, .cols { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .flow { display: flex; align-items: stretch; gap: 1.6mm; margin: 1mm 0 1mm; }
+  .step { flex: 1; border: 1px solid #9fbfe6; border-radius: 1.6mm; padding: 1.2mm 1.5mm; background: #fff; font-size: 7.2pt; line-height: 1.25; }
+  .step b { display: block; font-size: 7.8pt; color: #0f3d73; margin-bottom: .4mm; }
+  .step.s3 { background: #eef5fd; }
+  .step.ver { border-color: #f4a173; background: #fff6f1; }
+  .arrow { align-self: center; color: #257de0; font-size: 11pt; }
+  .small { font-size: 7.4pt; color: #444; }
+  .ok { color: #0a7a1a; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- ============================== PAGE 1 ============================== -->
+<div class="page">
+<h1>Ponctualité des TGV 2018-2025 : un pipeline bronze / silver / gold sur Onyxia</h1>
+<div class="meta">
+  <b>Ecosystème Big Data II</b> · Groupe <b>Gr__</b> · <b>RESHOTKIN Alexander</b> - <b>NOM Prénom</b> ·
+  Onyxia : <span class="mono">a-reshotkin-ece</span> (namespace et bucket <span class="mono">user-a-reshotkin-ece</span>) ·
+  Dépôt Git : <span class="mono">https://github.com/Smokie1771/bigdata_project</span>
+</div>
+
+<h2>1. Problématique, jeu de données et schéma</h2>
+<div class="box"><b>Question.</b> Quelles liaisons TGV ont la plus forte part de trains arrivés avec plus de 15 min de retard
+sur 2018-2025, et la ponctualité s'est-elle dégradée entre 2018-2019 et 2024-2025 ? Nous mesurons aussi la cause
+dominante et l'effet de la distance. Le résultat est vérifiable : chaque taux est une somme de trains recalculable par
+un autre moteur et par l'API publique SNCF.</div>
+
+<p><b>Justification.</b> La donnée est publique (licence ODbL), officielle (SNCF Voyageurs, indicateurs publiés pour
+l'Autorité de la qualité de service dans les transports), mensuelle depuis 2018 et absente des modules du cours.
+Avec 3,0 Mo elle respecte la contrainte de 1-5 Mo, tout en couvrant 105 mois, 130 liaisons et 3,1 millions de trains
+circulés. Elle présente aussi de vrais défauts de qualité (§3). Le seuil de 15 min s'applique à toutes les liaisons,
+alors que la définition SNCF du « retard » (<span class="mono">nb_train_retard_arrivee</span>) dépend de la durée du trajet.</p>
+
+<table>
+  <tr><th>Fichier brut (bronze)</th><th>Source, licence</th><th class="n">Octets</th><th class="n">Lignes</th><th>Grain</th></tr>
+  <tr><td><span class="mono">regularite_mensuelle_tgv.csv</span></td><td>data.sncf.com, <i>regularite-mensuelle-tgv-aqst</i>, ODbL</td><td class="n">2 909 048</td><td class="n">12 907 × 26</td><td>mois × service × gare départ × gare arrivée</td></tr>
+  <tr><td><span class="mono">gares_voyageurs.csv</span></td><td>data.sncf.com, <i>gares-de-voyageurs</i>, ODbL</td><td class="n">264 749</td><td class="n">2 792 × 7</td><td>gare (nom, code UIC, position)</td></tr>
+  <tr><td><span class="mono">station_aliases.csv</span></td><td>écrit par l'équipe (dépôt Git)</td><td class="n">1 093</td><td class="n">14 × 3</td><td>nom SNCF → nom du référentiel</td></tr>
+  <tr><th colspan="2">Total brut, téléchargé le 2026-12-07 (SHA-256 dans <span class="mono">_manifest.json</span>)</th><th class="n">3 174 890</th><th colspan="2"></th></tr>
+</table>
+<p class="small"><b>Schéma utile de la régularité</b> : <span class="mono">date</span> (AAAA-MM), <span class="mono">service</span>
+(National / International), <span class="mono">gare_depart</span>, <span class="mono">gare_arrivee</span>, <span class="mono">duree_moyenne</span> (min),
+<span class="mono">nb_train_prevu</span>, <span class="mono">nb_annulation</span>, <span class="mono">nb_train_retard_arrivee</span>,
+<span class="mono">nb_train_retard_sup_15/30/60</span>, retards moyens (6 colonnes), <span class="mono">prct_cause_*</span>
+(6 causes : externe, infrastructure, gestion du trafic, matériel roulant, gestion en gare, prise en charge voyageurs)
+et 3 commentaires texte. <b>Gares</b> : <span class="mono">nom</span>, <span class="mono">position_geographique</span> (« lat, lon »),
+<span class="mono">codes_uic</span>, <span class="mono">codeinsee</span>, <span class="mono">segment_drg</span>.</p>
+
+<h2>2. Chaîne de traitement et choix techniques</h2>
+<div class="flow">
+  <div class="step"><b>Sources</b>API Opendatasoft SNCF (export CSV) + table d'alias (Git)</div><div class="arrow">→</div>
+  <div class="step"><b>① Ingestion</b>Job K8s <span class="mono">amazon/aws-cli</span> : curl, SHA-256, métadonnées, manifeste</div><div class="arrow">→</div>
+  <div class="step s3"><b>S3 bronze</b><span class="mono">bronze/ingest_date=…/</span> CSV bruts immuables</div><div class="arrow">→</div>
+  <div class="step"><b>② Silver</b>Job K8s PySpark 4.1.1 : typage, normalisation, 17 règles qualité, appariement gares</div><div class="arrow">→</div>
+  <div class="step s3"><b>S3 Iceberg</b><span class="mono">lake.silver.*</span> (4 tables) <span class="mono">lake.gold.*</span> (4 tables)</div><div class="arrow">→</div>
+  <div class="step"><b>③ Gold</b>Job K8s Spark SQL : taux pondérés, classement, exports CSV/Parquet</div><div class="arrow">→</div>
+  <div class="step ver"><b>④ Vérification</b>Job K8s DuckDB indépendant + API SNCF : 11 contrôles, échec bloquant</div>
+</div>
+<p class="small">Orchestration : <span class="mono">src/run_pipeline.sh</span>, lancé depuis un service Onyxia (rôle Kubernetes admin), crée les ConfigMaps
+(code, configuration) et le Secret des identifiants STS temporaires. Il enchaîne les Jobs, s'arrête au premier échec et archive chaque trace
+(<span class="mono">logs/*.log</span>). Une 5ᵉ étape optionnelle (<span class="mono">bench</span>) produit les mesures ci-dessous.</p>
+
+<ul>
+  <li><b>Jobs Kubernetes plutôt que des commandes dans le notebook</b> : chaque composant est rejouable
+  (<span class="mono">kubectl apply</span>), a ses propres ressources et laisse une trace (<span class="mono">kubectl logs</span>).
+  Comme dans le lab, les identifiants sont dans un Secret et non dans une ConfigMap.</li>
+  <li><b>Bronze immuable et partitionné par date d'ingestion</b> : le jeu SNCF est republié chaque mois. Une ingestion
+  ne remplace jamais la précédente, et le manifeste (URL, taille, SHA-256) permet de prouver quelle version a été traitée.</li>
+  <li><b>Iceberg (catalogue <i>hadoop</i> dans le bucket)</b> plutôt que des répertoires Parquet : l'écriture est atomique
+  (un lecteur ne voit jamais une table à moitié écrite), le schéma est versionné et les snapshots se consultent
+  (preuve 04 : deux snapshots de <span class="mono">silver.regularite</span>). Les exports CSV/Parquet servent aux
+  consommateurs qui ne lisent pas Iceberg, dont le vérificateur.</li>
+  <li><b>Spark en mode <span class="mono">local[2]</span> dans le pod</b> et non avec des exécuteurs Kubernetes : le quota du
+  namespace (requests.memory 1 Gi, limits 4 Gi / 4 CPU, dont 2 Gi et 2 CPU déjà pris par le service VS Code existant)
+  ne laisse de place pour aucun exécuteur, car Spark réserve la mémoire demandée de chaque exécuteur. Le code reste le
+  même en mode cluster, seul le <span class="mono">master</span> change.</li>
+  <li><b>DuckDB pour la vérification</b> : un moteur, un langage et une image (<span class="mono">python:3.13-slim</span>)
+  différents de Spark, qui partent directement du CSV brut. Il ne réutilise rien du code Spark, ce qui rend la
+  vérification indépendante.</li>
+</ul>
+</div>
+
+<!-- ============================== PAGE 2 ============================== -->
+<div class="page">
+<h3>Alternatives envisagées, mesurées sur le cluster (Job <span class="mono">sncf-benchmark</span>, 1 CPU, 1,25 Gi, médiane de 3 exécutions)</h3>
+<div class="cols">
+<div>
+<table>
+  <tr><th>Moteur (agrégation par liaison)</th><th class="n">×1 · 2,9 Mo</th><th class="n">×10 · 29 Mo</th><th class="n">×100 · 296 Mo</th></tr>
+  <tr><td>pandas</td><td class="n">0,75 s</td><td class="n">2,15 s</td><td class="n">échec mémoire*</td></tr>
+  <tr><td>DuckDB</td><td class="n">0,30 s</td><td class="n">0,61 s</td><td class="n">3,67 s</td></tr>
+  <tr><td>Spark local[2] (démarrage JVM inclus)</td><td class="n">55,3 s</td><td class="n">57,8 s</td><td class="n">73,0 s</td></tr>
+</table>
+</div>
+<div>
+<table>
+  <tr><th>Format (×10, scan DuckDB)</th><th class="n">Taille</th><th class="n">Temps</th></tr>
+  <tr><td>CSV</td><td class="n">29,4 Mo</td><td class="n">0,61 s</td></tr>
+  <tr><td>Parquet zstd</td><td class="n">2,35 Mo</td><td class="n">0,23 s</td></tr>
+  <tr><th>Spark <span class="mono">shuffle.partitions</span> (×1)</th><th class="n" colspan="2">Temps total</th></tr>
+  <tr><td>200 (défaut)</td><td class="n" colspan="2">53,6 s</td></tr>
+  <tr><td>4 (retenu)</td><td class="n" colspan="2">53,3 s</td></tr>
+</table>
+</div>
+</div>
+<p><b>Lecture.</b> Spark paie un coût fixe d'environ 25 à 30 s (JVM, résolution Ivy, session), qui domine jusqu'à ×100 : son temps
+passe seulement de 55 à 73 s quand le volume est multiplié par 100. DuckDB est 180 fois plus rapide sur nos 3 Mo et reste
+sous 4 s à ×100, avec 310 Mo de RAM. pandas charge tout en mémoire : 256 Mo de RSS à ×10 et *échec à ×100. Sans plafond, le pod
+a été tué par l'OOM killer (code 137, le cgroup tue tout le conteneur). Avec un plafond de 900 Mo, la lecture CSV échoue. pandas est
+donc écarté. <b>Spark est retenu pour la transformation</b> malgré sa lenteur à petite échelle : c'est le seul des trois qui passe à
+plusieurs nœuds sans réécriture, et il écrit nativement les tables Iceberg. <b>DuckDB est retenu comme vérificateur</b>. Le Parquet zstd
+est 12,5 fois plus compact que le CSV et 2,6 fois plus rapide à lire (9 fois hors démarrage) : le silver est stocké en Iceberg/Parquet.
+Réduire <span class="mono">spark.sql.shuffle.partitions</span> de 200 à 4 ne change presque rien à cette taille (−0,3 s sur le total,
+−1,3 s sur le calcul) : nous gardons 4, sans gain significatif.</p>
+<p><b>Trino + Polaris</b> (couche gold SQL partagée, vue en cours) : écarté. Un coordinateur Trino demande à lui seul
+plusieurs Gi, au-delà de la mémoire restante du quota (environ 1,3 Gi). De plus, avec un seul consommateur, un moteur
+interactif n'apporte rien. Le catalogue Iceberg <i>hadoop</i> donne déjà des tables transactionnelles sans serveur.</p>
+
+<h2>3. Qualité des données : problèmes réels et traitements</h2>
+<table>
+  <tr><th>Règle (table <span class="mono">lake.silver.quality_issues</span>)</th><th class="n">Lignes</th><th>Exemple réel</th><th>Traitement</th></tr>
+  <tr><td>Commentaires multi-lignes dans le CSV</td><td class="n">351</td><td>12 907 enregistrements sur 15 424 lignes physiques</td><td><span class="mono">multiLine</span> + <span class="mono">escape='"'</span>, contrôle du compte</td></tr>
+  <tr><td>Aucun train prévu (<span class="mono">nb_train_prevu = 0</span>)</td><td class="n">73</td><td>2020-04 Annecy → Paris Lyon (confinement)</td><td rowspan="3"><b>Bloquant</b> : 74 lignes distinctes exclues des taux, conservées en silver avec leurs drapeaux</td></tr>
+  <tr><td>Annulations &gt; trains prévus</td><td class="n">63</td><td>2020-04 : 0 prévu, 8 annulés (Paris → St Malo)</td></tr>
+  <tr><td>Trains en retard &gt; trains circulés</td><td class="n">64</td><td>idem, mois de confinement</td></tr>
+  <tr><td>Liaison scindée en 2 lignes National + International</td><td class="n">84</td><td>2025-07 Bellegarde → Paris Lyon : 22 trains + 231 trains</td><td>Clé = (mois, service, liaison). Somme par liaison en gold. Un dédoublonnage sur (mois, liaison) aurait supprimé <b>4 373 trains</b> de 2025</td></tr>
+  <tr><td>Colonne recopiée (<span class="mono">retard_moyen_trains_retard_sup15</span> = <span class="mono">retard_moyen_tous_trains_arrivee</span>)</td><td class="n">2 135</td><td>2018-01 Barcelona → Paris Lyon</td><td>mise à NULL (non utilisée)</td></tr>
+  <tr><td>Tranches cumulées non monotones (&gt;30 &lt; &gt;60 ou &gt;15 &lt; &gt;30)</td><td class="n">357</td><td>2020-05 Lille → Marseille St Charles</td><td>signalé. Seul l'indicateur &gt;15 min est utilisé</td></tr>
+  <tr><td>Retards &gt;15 min &gt; trains « en retard »</td><td class="n">31</td><td>2018-01 Lausanne → Paris Lyon</td><td>signalé (seuils SNCF variables)</td></tr>
+  <tr><td>Causes toutes à 0 · somme ≠ 100 %</td><td class="n">272 · 9</td><td>2018-03 Marseille → Madrid · 2026-06 Paris → Quimper</td><td>NULL · renormalisées à 100 %</td></tr>
+  <tr><td>Retard moyen négatif</td><td class="n">278</td><td>2018-04 Paris Vaugirard → Bordeaux</td><td>conservé (avances), signalé</td></tr>
+  <tr><td>Noms de gares hétérogènes (SAINT / ST, accents, tirets)</td><td class="n">636</td><td>« SAINT ETIENNE CHATEAUCREUX » / « ST MALO »</td><td>clé normalisée (le nom brut est conservé)</td></tr>
+  <tr><td>Gares absentes du référentiel</td><td class="n">22 gares</td><td>« PARIS LYON » / « Paris Gare de Lyon »</td><td>37 appariées après normalisation, 14 par la table d'alias, 8 sans coordonnées (étranger, « ITALIE »)</td></tr>
+  <tr><td>Types illisibles, doublons exacts, collisions de clés de gares</td><td class="n">0</td><td>-</td><td><span class="mono">try_cast</span>, <span class="mono">row_number</span> : contrôlés à chaque exécution</td></tr>
+</table>
+<p class="small">Problèmes de plateforme rencontrés : (1) <span class="mono">SignatureDoesNotMatch</span> à l'écriture S3. Après isolation (preuve
+dans le dépôt, commit « Bronze ingestion »), la cause est la clé de métadonnée <span class="mono">downloaded_at</span> : l'ingress nginx
+supprime les en-têtes contenant « _ », ce qui casse la signature SigV4. Nous utilisons <span class="mono">downloaded-at</span>.
+(2) <span class="mono">spark.jars.packages</span> défini dans le code est ignoré sous <span class="mono">spark-submit</span>, car la JVM est
+déjà lancée : Iceberg est passé par <span class="mono">--packages</span>.</p>
+
+<h2>4. Résultats</h2>
+<div class="cols">
+<div>
+<figure><img src="figures/fig_reseau.png"><figcaption><b>Fig. 1</b> - Part des trains &gt; 15 min de retard par année (table
+<span class="mono">gold.network_year</span>). La moyenne naïve des taux mensuels surestime de 0,2 à 1,6 pt.</figcaption></figure>
+</div>
+<div>
+<p><b>Réseau.</b> Sur 3,10 millions de trains circulés (2018-2025), 10,9 % arrivent avec plus de 15 min de retard en
+2018-2019 et 10,6 % en 2024-2025 : il n'y a <b>pas de dégradation globale</b> entre les deux périodes. Le creux de
+2020-2021 (8,0 % en national) suit la baisse du trafic. En revanche, 2026 (janvier-septembre) est nettement plus mauvaise :
+13,9 % en national et 23,5 % en international.</p>
+<p><b>Liaisons</b> (121 retenues : au moins 48 mois et des données sur les deux périodes) : médiane 10,2 %, de 4,2 %
+(Reims → Paris Est) à 32,7 % (Italie → Paris Lyon). Le classement est dominé par l'axe Sud-Est vers Paris Lyon
+(Chambéry 22,2 %, Annecy 20,0 %, Mâcon 19,9 %) et par les transversales vers Lille (Lyon → Lille 21,8 %, Marseille → Lille 21,7 %).
+16 liaisons se dégradent de plus de 2 pts et 28 s'améliorent d'autant.</p>
+</div>
+</div>
+</div>
+
+<!-- ============================== PAGE 3 ============================== -->
+<div class="page">
+<div class="cols">
+<div>
+<figure><img src="figures/fig_evolution.png"><figcaption><b>Fig. 2</b> - Les 12 liaisons dont le taux varie le plus entre 2018-2019 et
+2024-2025 (<span class="mono">gold.route_ranking</span>).</figcaption></figure>
+</div>
+<div>
+<figure><img src="figures/fig_distance.png"><figcaption><b>Fig. 3</b> - Taux 2018-2025 et distance entre gares (107 liaisons
+géolocalisées).</figcaption></figure>
+<p><b>Dégradations.</b> Elles concernent surtout l'international vers l'Allemagne : Paris Est → Stuttgart passe de 13,7 % à
+37,4 % (+23,7 pts) et Paris Est → Francfort de 13,9 % à 24,2 % (+10,3 pts), avec pour causes principales
+« externe » et « gestion du trafic ». Les plus fortes améliorations sont Paris Lyon → Barcelona (-14,7 pts) et
+Lyon → Rennes (-13,8 pts).</p>
+<p><b>Distance.</b> Le taux croît nettement avec la distance (<b>r = 0,69</b>, n = 107 ; r = 0,68 avec la durée
+moyenne) : un trajet long cumule les occasions d'incident.</p>
+</div>
+</div>
+<p><b>Causes.</b> Pondérées par les trains en retard, aucune cause ne domine au niveau du réseau : externe 22,1 %, infrastructure
+21,7 %, gestion du trafic 21,6 %, matériel roulant 18,9 %, gestion en gare 7,8 %, prise en charge des voyageurs 7,9 %.
+La cause dominante varie selon la liaison : gestion du trafic pour 36 liaisons, matériel roulant 33, externe 29,
+infrastructure 23. Les liaisons radiales vers Paris Lyon, les plus en retard, relèvent surtout de la gestion du trafic,
+ce qui est cohérent avec la saturation de la LGV Sud-Est.</p>
+
+<h3>Preuve d'exécution et vérification indépendante</h3>
+<p>Le Job <span class="mono">sncf-verify-duckdb</span> recalcule tout depuis le CSV <b>brut</b> en S3 avec ses propres règles SQL,
+puis interroge l'API SNCF, qui calcule les sommes côté serveur sur sa propre copie. <b><span class="ok">11/11 contrôles
+réussis</span></b> (preuve 06, <span class="mono">verification/report.json</span>) :</p>
+<table>
+  <tr><th>Contrôle</th><th>Résultat</th></tr>
+  <tr><td>Nombre de liaisons, appariement Spark ↔ DuckDB</td><td>130 = 130, 130 appariées</td></tr>
+  <tr><td>Taux 2018-2025, 2018-2019 et 2024-2025 par liaison</td><td>écart absolu maximal = 0 (tolérance 10⁻⁹)</td></tr>
+  <tr><td>Trains et nombre de mois par liaison · top 10 du classement</td><td>0 différence · identique</td></tr>
+  <tr><td>Taux réseau (18 cellules année × service)</td><td>écart maximal = 0</td></tr>
+  <tr><td>API SNCF, année 2024 : prévus / annulés / &gt;15 min / lignes</td><td>444 878 / 4 886 / 43 124 / 1 450, identique au bronze</td></tr>
+  <tr><td>API SNCF, liaison n°1 (Italie → Paris Lyon)</td><td>7 208 / 314 / 2 281 / 101, identique au bronze</td></tr>
+</table>
+<p class="small">Vérification manuelle d'un résultat : pour Italie → Paris Lyon, 2 281 trains &gt;15 min sur 7 208 − 314 = 6 894 circulés
+(toutes années, sans exclusion) ; sur 2018-2025 et après exclusion des mois bloquants, la table gold donne 6 251 circulés et un taux de 32,68 %,
+que DuckDB retrouve à l'identique.</p>
+
+<h2>5. Limites</h2>
+<ul>
+  <li>Le grain mensuel par liaison ne permet ni d'analyser par train ou par heure, ni d'attribuer un retard aux gares
+  intermédiaires. Les causes sont des parts déclarées par SNCF, pas des mesures.</li>
+  <li>La distance est à vol d'oiseau, et seules les liaisons dont les deux gares sont en France sont géolocalisées (107/121) :
+  la corrélation exclut l'international, qui est justement le plus dégradé. Corrélation n'est pas causalité : durée et
+  distance sont presque confondues.</li>
+  <li>Le jeu est republié chaque mois : un autre <span class="mono">ingest_date</span> peut donner d'autres chiffres pour 2026.
+  Les tranches &gt;30 / &gt;60 min ne sont pas fiables (357 lignes incohérentes) et ne sont pas exploitées.</li>
+  <li>L'exécution de Spark en local[2] répond au quota du namespace, et non à la volumétrie visée.</li>
+</ul>
+
+<h2>6. Et si le jeu de données était 100 fois plus grand ?</h2>
+<p>Avec environ 300 Mo de CSV (1,3 million de lignes), le volume reste modeste, et nous l'avons <b>mesuré</b> (§2) : Spark
+passerait de 55 à 73 s (+32 %), DuckDB de 0,3 à 3,7 s, et pandas ne tiendrait plus dans 1,25 Gi. Les résultats eux-mêmes ne
+changeraient pas : les taux sont des sommes, donc additifs. En revanche, la conception devrait évoluer dès que l'on vise des Go :</p>
+<ul>
+  <li><b>Calcul</b> : passage aux exécuteurs Spark sur Kubernetes (même code, <span class="mono">master k8s://</span>, allocation
+  dynamique déjà configurée par Onyxia), avec un quota adapté. Il faut sinon garder un moteur mono-nœud (DuckDB),
+  plus efficace en dessous de quelques dizaines de Go.</li>
+  <li><b>Stockage</b> : convertir le CSV dès l'entrée en silver (Parquet zstd, voir la mesure de format) et partitionner
+  <span class="mono">silver.regularite</span> par année, ou par mois avec <span class="mono">days(month)</span> d'Iceberg. Le gold
+  ne relit alors que les partitions modifiées (<span class="mono">MERGE INTO</span> incrémental plutôt que
+  <span class="mono">createOrReplace</span>).</li>
+  <li><b>Ingestion</b> : streaming plutôt qu'un fichier unique en mémoire (multipart S3 automatique au-delà de 8 Mo), et ingestion
+  incrémentale par mois (filtre <span class="mono">where date &gt;= …</span> de l'API) planifiée par un CronJob.</li>
+  <li><b>Exploitation</b> : un catalogue REST (Polaris) et Trino deviennent pertinents quand plusieurs équipes interrogent le gold.
+  Les identifiants STS de 12 h devront être remplacés par un compte de service, et la vérification complète par
+  échantillonnage, avec des sommes de contrôle par partition.</li>
+</ul>
+</div>
+
+<!-- ============================== PAGE 4 ============================== -->
+<div>
+<h2>7. Preuves (dossier <span class="mono">evidence/</span> du dépôt)</h2>
+<p class="small">Toutes les captures montrent l'identifiant Onyxia <span class="mono">a-reshotkin-ece</span> et/ou le namespace
+<span class="mono">user-a-reshotkin-ece</span>, ainsi que la date et l'heure (UTC et Paris), dans le terminal JupyterLab du service
+Onyxia <span class="mono">jupyter-pyspark-771213</span>. Les traces complètes des Jobs sont dans <span class="mono">evidence/logs/</span>.</p>
+<table>
+  <tr><th>Fichier</th><th>Contenu</th></tr>
+  <tr><td class="mono">01_s3_bronze_raw.png</td><td>Bucket S3, données brutes : 4 objets, 3,0 Mio, manifeste, métadonnées SHA-256</td></tr>
+  <tr><td class="mono">02_s3_processed_silver_gold.png</td><td>Bucket S3, données traitées : 8 tables Iceberg silver/gold, exports CSV/Parquet, rapport de vérification</td></tr>
+  <tr><td class="mono">03_trace_k8s_job_ingest.png</td><td>Trace du Job d'ingestion (<span class="mono">kubectl get job</span>, <span class="mono">kubectl logs</span>)</td></tr>
+  <tr><td class="mono">04_trace_spark_silver.png</td><td>Trace du Job Spark silver : comptes, appariement des gares, rapport qualité, snapshots Iceberg</td></tr>
+  <tr><td class="mono">05_trace_spark_gold.png</td><td>Trace du Job Spark gold : top 10, réseau pondéré / naïf, indicateurs</td></tr>
+  <tr><td class="mono">06_trace_verify_duckdb.png</td><td>Trace du Job de vérification DuckDB : 11/11 contrôles réussis</td></tr>
+  <tr><td class="mono">07_onyxia_ui_s3_bronze.png · 08_onyxia_ui_s3_gold_exports.png</td><td>Explorateur S3 de l'interface Onyxia (bucket <span class="mono">user-a-reshotkin-ece</span>, heure de dépôt)</td></tr>
+  <tr><td class="mono">09_trace_benchmark.png</td><td>Trace du Job de mesures (§2)</td></tr>
+  <tr><td class="mono">10_k8s_jobs_overview.png</td><td>Vue d'ensemble des Jobs et pods du pipeline dans le namespace</td></tr>
+</table>
+<figure><img src="figures/crop_01_s3_bronze_raw.png" style="border:1px solid #ccc"><figcaption>Preuve 01 (extrait) - données brutes dans le bucket S3.</figcaption></figure>
+<figure><img src="figures/crop_02_s3_processed_silver_gold.png" style="border:1px solid #ccc"><figcaption>Preuve 02 (extrait) - données traitées (tables Iceberg et exports gold) dans le bucket S3.</figcaption></figure>
+<figure><img src="figures/crop_06_trace_verify_duckdb.png" style="border:1px solid #ccc"><figcaption>Preuve 06 (extrait) - vérification indépendante exécutée sur le cluster.</figcaption></figure>
+</div>
+</body>
+</html>
