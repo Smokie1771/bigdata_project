@@ -1,0 +1,38 @@
+# Bronze -> Silver with PySpark (local mode inside the pod, see report: quota of the namespace).
+# Writes the Iceberg tables lake.silver.* in s3://<bucket>/sncf-tgv/warehouse.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sncf-spark-silver
+  labels: {app: sncf-tgv, component: spark-silver}
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app: sncf-tgv, component: spark-silver}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: spark
+          # Same image as the Onyxia vscode-pyspark service used in the course (Spark 4.1.1, Python 3.13)
+          image: inseefrlab/onyxia-vscode-pyspark:py3.13.15-spark4.1.1
+          workingDir: /src
+          command: ["bash", "-c"]
+          args:
+            - spark-submit --master local[2] --packages org.apache.iceberg:iceberg-spark-runtime-4.1_2.13:1.11.0 --conf spark.jars.ivy=/tmp/ivy silver.py
+          envFrom:
+            - configMapRef: {name: sncf-config}
+            - secretRef: {name: s3-credentials}
+          env:
+            - name: KUBERNETES_NAMESPACE
+              valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+            - {name: SPARK_DRIVER_MEMORY, value: 640m}
+          resources:
+            requests: {cpu: 500m, memory: 384Mi}
+            limits: {cpu: "1", memory: 1280Mi}
+          volumeMounts:
+            - {name: src, mountPath: /src, readOnly: true}
+      volumes:
+        - name: src
+          configMap: {name: sncf-pipeline}
