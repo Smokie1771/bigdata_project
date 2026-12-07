@@ -1,0 +1,36 @@
+# Bronze ingestion: downloads the SNCF open data files and writes them unchanged to S3.
+# Prerequisites (created by src/run_pipeline.sh): ConfigMaps sncf-config and sncf-ingest, Secret s3-credentials.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sncf-ingest-bronze
+  labels: {app: sncf-tgv, component: ingest}
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app: sncf-tgv, component: ingest}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: ingest
+          image: amazon/aws-cli:2.27.50
+          command: ["sh", "/scripts/ingest_bronze.sh"]
+          envFrom:
+            - configMapRef: {name: sncf-config}
+            - secretRef: {name: s3-credentials}
+          env:
+            - name: KUBERNETES_NAMESPACE
+              valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          volumeMounts:
+            - {name: scripts, mountPath: /scripts, readOnly: true}
+            - {name: reference, mountPath: /reference, readOnly: true}
+      volumes:
+        - name: scripts
+          configMap: {name: sncf-ingest}
+        - name: reference
+          configMap: {name: sncf-reference}
