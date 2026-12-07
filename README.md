@@ -1,6 +1,6 @@
 # Ponctualité des TGV 2018-2025 : pipeline Big Data sur Onyxia
 
-**Auteurs** : RESHOTKIN Alexander · NOM Prénom (binôme, à compléter)
+**Auteur** : RESHOTKIN Alexander (projet réalisé seul)
 
 **Prérequis** : compte Onyxia (`onyxia.adm.adaltas.cloud`), service `vscode-pyspark` ou `jupyter-pyspark` lancé avec le
 rôle Kubernetes **admin** (création de Jobs, ConfigMaps et Secrets), bucket personnel `user-<login>`, git.
