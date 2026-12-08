@@ -1,0 +1,17 @@
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+[2026-12-08T11:40:26Z] [verify] namespace=user-a-reshotkin-ece pod=sncf-verify-duckdb-mmw4l duckdb=2.0.1
+[2026-12-08T11:40:27Z] [verify] bronze rows read by DuckDB: 12907
+[2026-12-08T11:40:27Z] [verify] PASS  same_number_of_routes: spark=130 duckdb=130
+[2026-12-08T11:40:27Z] [verify] PASS  rows_excluded_by_blocking_rules: duckdb excludes 74 raw rows
+[2026-12-08T11:40:27Z] [verify] PASS  all_routes_join: 130 routes matched on (departure, arrival)
+[2026-12-08T11:40:27Z] [verify] PASS  route_rate_2018_2025_equal: max |spark - duckdb| = 0.00e+00
+[2026-12-08T11:40:27Z] [verify] PASS  route_rate_2018_2019_equal: max abs diff = 0.00e+00
+[2026-12-08T11:40:27Z] [verify] PASS  route_rate_2024_2025_equal: max abs diff = 0.00e+00
+[2026-12-08T11:40:27Z] [verify] PASS  train_counts_equal: 0 routes with different trains/months
+[2026-12-08T11:40:27Z] [verify] PASS  top10_ranking_identical: top 3 = ['ITALIE -> PARIS LYON', 'CHAMBERY CHALLES LES EAUX -> PARIS LYON', 'LYON PART DIEU -> LILLE']
+[2026-12-08T11:40:27Z] [verify] PASS  network_year_rates_equal: 18 (year, service) cells, max abs diff = 0.00e+00
+[2026-12-08T11:40:28Z] [verify] PASS  sncf_api_network_2024: api={'prevu': 444878, 'annul': 4886, 'r15': 43124, 'n': 1450} bronze=(444878, 4886, 43124, 1450)
+[2026-12-08T11:40:29Z] [verify] PASS  sncf_api_route_1_ITALIE -> PARIS LYON: api={'prevu': 7208, 'annul': 314, 'r15': 2281, 'n': 101} bronze=(7208, 314, 2281, 101)
+[2026-12-08T11:40:29Z] [verify] 11/11 checks passed -> s3://user-a-reshotkin-ece/sncf-tgv/verification/report.json

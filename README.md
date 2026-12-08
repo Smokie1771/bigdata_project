@@ -42,8 +42,9 @@ bash src/run_pipeline.sh bench                # optionnel : mesures du rapport (
 - **Reprise** : `bash src/run_pipeline.sh silver gold verify` relance à partir d'une étape. Le bronze est immuable et
   partitionné par date ; `INGEST_DATE=2026-12-07 bash src/run_pipeline.sh silver` retraite une ingestion existante.
   Les tables Iceberg sont recréées (`createOrReplace`), donc une relance est idempotente.
-- **Identifiants expirés** (`ExpiredToken`, `403`) : redémarrer le service Onyxia (STS 12 h), puis relancer le script,
-  qui régénère le Secret.
+- **Identifiants expirés** (`ExpiredToken`, `InvalidAccessKeyId`, `403` ; STS valable 12 h) : copier le script de variables
+  d'environnement de Onyxia (*Mon compte → Connexion au stockage*), l'exécuter dans le terminal (ou relancer le service,
+  pas seulement le pod), puis relancer le script, qui régénère le Secret.
 - **Vérification** : `sncf-verify-duckdb` sort en erreur si un contrôle échoue. Le résultat est dans `logs/verify.log`.
 - Nettoyage : `kubectl delete job -l app=sncf-tgv; kubectl delete secret s3-credentials;`
   `kubectl delete configmap sncf-config sncf-ingest sncf-reference sncf-pipeline sncf-verify sncf-bench`.

@@ -1,0 +1,73 @@
+=== Onyxia ID: a-reshotkin-ece | namespace: user-a-reshotkin-ece | 2026-12-08 11:32:44 UTC ===
+Cloning into 'bigdata_project'...
+816f015 Solo project: update author line in README and report
+[2026-12-08T11:32:45Z] [run] namespace=user-a-reshotkin-ece bucket=user-a-reshotkin-ece ingest_date=2026-12-08 steps=ingest silver gold verify
+configmap/sncf-config configured
+secret/s3-credentials configured
+configmap/sncf-ingest unchanged
+configmap/sncf-reference unchanged
+configmap/sncf-pipeline configured
+configmap/sncf-verify configured
+configmap/sncf-bench configured
+[2026-12-08T11:32:55Z] [run] step ingest: sncf-ingest-bronze
+job.batch/sncf-ingest-bronze created
+NAME                 STATUS     COMPLETIONS   DURATION   AGE   CONTAINERS   IMAGES                   SELECTOR
+sncf-ingest-bronze   Complete   1/1           48s        53s   ingest       amazon/aws-cli:2.27.50   batch.kubernetes.io/controller-uid=a97524e8-61c5-4e14-9d2f-c8c3ef687754
+[2026-12-08T11:33:48Z] [run] step ingest OK (12 log lines in logs/ingest.log)
+[2026-12-08T11:33:48Z] [run] step silver: sncf-spark-silver
+job.batch/sncf-spark-silver created
+NAME                STATUS     COMPLETIONS   DURATION   AGE     CONTAINERS   IMAGES                                                  SELECTOR
+sncf-spark-silver   Complete   1/1           3m38s      3m39s   spark        inseefrlab/onyxia-vscode-pyspark:py3.13.15-spark4.1.1   batch.kubernetes.io/controller-uid=97aca0da-0a8c-41af-9087-525a1be44a9e
+[2026-12-08T11:37:28Z] [run] step silver OK (61 log lines in logs/silver.log)
+[2026-12-08T11:37:28Z] [run] step gold: sncf-spark-gold
+job.batch/sncf-spark-gold created
+NAME              STATUS     COMPLETIONS   DURATION   AGE     CONTAINERS   IMAGES                                                  SELECTOR
+sncf-spark-gold   Complete   1/1           2m44s      2m47s   spark        inseefrlab/onyxia-vscode-pyspark:py3.13.15-spark4.1.1   batch.kubernetes.io/controller-uid=2e4121ac-c17b-4ec8-811d-120828d48ea0
+[2026-12-08T11:40:15Z] [run] step gold OK (77 log lines in logs/gold.log)
+[2026-12-08T11:40:15Z] [run] step verify: sncf-verify-duckdb
+job.batch/sncf-verify-duckdb created
+NAME                 STATUS     COMPLETIONS   DURATION   AGE   CONTAINERS   IMAGES             SELECTOR
+sncf-verify-duckdb   Complete   1/1           16s        21s   verify       python:3.13-slim   batch.kubernetes.io/controller-uid=c4b645c9-74e5-4609-8946-ae7d016a571d
+[2026-12-08T11:40:37Z] [run] step verify OK (16 log lines in logs/verify.log)
+[2026-12-08T11:40:37Z] [run] S3 content:
+2026-12-07 19:04:15    2.7 KiB sncf-tgv/benchmarks/results.json
+2026-12-07 18:06:36  896 Bytes sncf-tgv/bronze/ingest_date=2026-12-07/_manifest.json
+2026-12-07 18:06:27  258.5 KiB sncf-tgv/bronze/ingest_date=2026-12-07/gares_voyageurs.csv
+2026-12-07 18:06:22    2.8 MiB sncf-tgv/bronze/ingest_date=2026-12-07/regularite_mensuelle_tgv.csv
+2026-12-07 18:06:31    1.1 KiB sncf-tgv/bronze/ingest_date=2026-12-07/station_aliases.csv
+2026-12-08 11:33:31  896 Bytes sncf-tgv/bronze/ingest_date=2026-12-08/_manifest.json
+2026-12-08 11:33:22  258.5 KiB sncf-tgv/bronze/ingest_date=2026-12-08/gares_voyageurs.csv
+2026-12-08 11:33:16    2.8 MiB sncf-tgv/bronze/ingest_date=2026-12-08/regularite_mensuelle_tgv.csv
+2026-12-08 11:33:26    1.1 KiB sncf-tgv/bronze/ingest_date=2026-12-08/station_aliases.csv
+2026-12-08 11:40:01    0 Bytes sncf-tgv/gold/exports/findings_csv/
+2026-12-08 11:40:02   11.6 KiB sncf-tgv/gold/exports/findings_csv/_SUCCESS
+2026-12-08 11:40:02  317 Bytes sncf-tgv/gold/exports/findings_csv/part-00000-56cc69ed-aa73-4b46-8892-53808d30ccba-c000.csv
+2026-12-08 11:40:03    0 Bytes sncf-tgv/gold/exports/findings_parquet/
+2026-12-08 11:40:04   11.6 KiB sncf-tgv/gold/exports/findings_parquet/_SUCCESS
+2026-12-08 11:40:04    1.0 KiB sncf-tgv/gold/exports/findings_parquet/part-00000-b7b08c0c-6736-4e56-8f1d-282e50ccab82-c000.snappy.parquet
+2026-12-08 11:39:56    0 Bytes sncf-tgv/gold/exports/network_year_csv/
+2026-12-08 11:39:57   11.6 KiB sncf-tgv/gold/exports/network_year_csv/_SUCCESS
+2026-12-08 11:39:57    1.7 KiB sncf-tgv/gold/exports/network_year_csv/part-00000-6668db56-4ea2-410c-8cad-39b63686fca2-c000.csv
+2026-12-08 11:39:58    0 Bytes sncf-tgv/gold/exports/network_year_parquet/
+2026-12-08 11:40:00   11.6 KiB sncf-tgv/gold/exports/network_year_parquet/_SUCCESS
+2026-12-08 11:39:59    2.9 KiB sncf-tgv/gold/exports/network_year_parquet/part-00000-f842d4c6-b960-48fb-b66b-65dc34f404f1-c000.snappy.parquet
+2026-12-08 11:39:38    0 Bytes sncf-tgv/gold/exports/route_ranking_csv/
+2026-12-08 11:39:44   11.6 KiB sncf-tgv/gold/exports/route_ranking_csv/_SUCCESS
+2026-12-08 11:39:44   42.6 KiB sncf-tgv/gold/exports/route_ranking_csv/part-00000-dd3f34ef-71c0-4c10-8759-6bd2d1ee5fca-c000.csv
+2026-12-08 11:39:45    0 Bytes sncf-tgv/gold/exports/route_ranking_parquet/
+2026-12-08 11:39:48   11.6 KiB sncf-tgv/gold/exports/route_ranking_parquet/_SUCCESS
+2026-12-08 11:39:48   25.3 KiB sncf-tgv/gold/exports/route_ranking_parquet/part-00000-3e6fe072-e11d-4968-b7fc-165af2464903-c000.snappy.parquet
+2026-12-08 11:39:49    0 Bytes sncf-tgv/gold/exports/route_year_csv/
+2026-12-08 11:39:52   11.6 KiB sncf-tgv/gold/exports/route_year_csv/_SUCCESS
+2026-12-08 11:39:52  302.7 KiB sncf-tgv/gold/exports/route_year_csv/part-00000-e5df7f3b-1371-4c85-9ae1-bc4a7cad6aee-c000.csv
+2026-12-08 11:39:52    0 Bytes sncf-tgv/gold/exports/route_year_parquet/
+2026-12-08 11:39:55   11.6 KiB sncf-tgv/gold/exports/route_year_parquet/_SUCCESS
+2026-12-08 11:39:55  111.4 KiB sncf-tgv/gold/exports/route_year_parquet/part-00000-8de0eade-e3c4-45c7-8d92-c9a7e2e24f93-c000.snappy.parquet
+2026-12-08 11:40:29    3.3 KiB sncf-tgv/verification/report.json
+2026-12-07 18:24:32    0 Bytes sncf-tgv/warehouse/gold/
+2026-12-07 18:22:50    0 Bytes sncf-tgv/warehouse/silver/
+
+Total Objects: 161
+   Total Size: 10.6 MiB
+[2026-12-08T11:40:39Z] [run] pipeline finished
+=== end 2026-12-08 11:40:39 UTC ===

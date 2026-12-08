@@ -1,0 +1,63 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+:: loading settings :: url = jar:file:/usr/local/lib/spark/jars/ivy-2.5.3.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: /tmp/ivy/cache
+The jars for the packages stored in: /tmp/ivy/jars
+org.apache.iceberg#iceberg-spark-runtime-4.1_2.13 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-1ca3169d-5643-4be6-853e-2a1624348c17;1.0
+	confs: [default]
+	found org.apache.iceberg#iceberg-spark-runtime-4.1_2.13;1.11.0 in central
+downloading https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-spark-runtime-4.1_2.13/1.11.0/iceberg-spark-runtime-4.1_2.13-1.11.0.jar ...
+	[SUCCESSFUL ] org.apache.iceberg#iceberg-spark-runtime-4.1_2.13;1.11.0!iceberg-spark-runtime-4.1_2.13.jar (2150ms)
+:: resolution report :: resolve 2890ms :: artifacts dl 2205ms
+	:: modules in use:
+	org.apache.iceberg#iceberg-spark-runtime-4.1_2.13;1.11.0 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   1   |   1   |   1   |   0   ||   1   |   1   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-1ca3169d-5643-4be6-853e-2a1624348c17
+	confs: [default]
+	1 artifacts copied, 0 already retrieved (46835kB/234ms)
+[2026-12-08T11:34:11Z] [silver] namespace=user-a-reshotkin-ece pod=sncf-spark-silver-j6cd8 bronze=s3a://user-a-reshotkin-ece/sncf-tgv/bronze/ingest_date=2026-12-08
+[2026-12-08T11:34:32Z] [silver] SparkSession ready in 21.4s (Spark 4.1.1, master local[2])
+11:34:46.152 [Thread-5] WARN  org.apache.spark.util.SparkStringUtils - Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[2026-12-08T11:34:59Z] [silver] regularite: 12907 records, 15424 physical lines (multi-line comments)
+[2026-12-08T11:35:14Z] [silver] rows with an unparsable date or number: 0
+[2026-12-08T11:36:39Z] [silver] stations matched by unmatched: 8
+[2026-12-08T11:36:39Z] [silver] stations matched by alias_table: 14
+[2026-12-08T11:36:39Z] [silver] stations matched by exact_normalized: 37
+[2026-12-08T11:37:19Z] [silver] lake.silver.regularite: 12907 rows (12833 valid, 74 excluded by blocking rules)
+[2026-12-08T11:37:19Z] [silver] data quality report:
++--------------------------------+--------+-------------+----------------------------------------------------------------------+----------------------------------------------------------------------+
+|                            rule|severity|rows_affected|                                                                action|                                                               example|
++--------------------------------+--------+-------------+----------------------------------------------------------------------+----------------------------------------------------------------------+
+|             copied_column_sup15| warning|         2135|                          retard_moyen_trains_retard_sup15 set to NULL|                                       2018-01 BARCELONA -> PARIS LYON|
+|           station_name_variants| warning|          636|                      normalized key (SAINT->ST, accents, punctuation)|                                          SAINT ETIENNE ... vs ST MALO|
+|     non_monotonic_delay_buckets| warning|          357|                                kept, >30/>60 buckets not used in gold|                                 2020-05 LILLE -> MARSEILLE ST CHARLES|
+|              multiline_comments| parsing|          351|multiLine=True CSV parsing (a line-based reader would see 15424 row...|                                           commentaires_retard_arrivee|
+|          negative_average_delay| warning|          278|                                        kept (early arrivals), flagged|                           2018-04 PARIS VAUGIRARD -> BORDEAUX ST JEAN|
+|                 causes_all_zero| warning|          272|                                                    causes set to NULL|                                2018-03 MARSEILLE ST CHARLES -> MADRID|
+|          route_split_by_service| warning|           84|                  kept: rows summed per route in gold (not duplicates)|                                2025-07 BELLEGARDE (AIN) -> PARIS LYON|
+|              no_scheduled_train|blocking|           73|                                                   excluded from rates|                                          2020-04 ANNECY -> PARIS LYON|
+|          late_gt_running_trains|blocking|           64|                                                   excluded from rates|                                          2020-04 ANNECY -> PARIS LYON|
+|      cancellations_gt_scheduled|blocking|           63|                                                   excluded from rates|                                          2020-04 ANNECY -> PARIS LYON|
+|          late15_gt_late_arrival| warning|           31|                  kept (indicator >15 min is self-consistent), flagged|                                        2018-01 LAUSANNE -> PARIS LYON|
+|              causes_sum_not_100| warning|            9|                                          causes renormalized to 100 %|                                 2026-06 PARIS MONTPARNASSE -> QUIMPER|
+|     station_without_coordinates| warning|            8|       no distance computed (foreign stations / pseudo-station ITALIE)|BARCELONA, FRANCFORT, GENEVE, ITALIE, LAUSANNE, MADRID, STUTTGART, ...|
+|               type_cast_failure|blocking|            0|                                                     value set to NULL|                                                                     -|
+|station_coords_outside_metropole|    info|            0|                                                kept (overseas/border)|                                                                     -|
+|          duplicate_business_key|blocking|            0|                               deduplicated on (month, service, route)|                                                                     -|
+|           station_key_collision| warning|            0|                                            first station kept per key|                                                                     -|
++--------------------------------+--------+-------------+----------------------------------------------------------------------+----------------------------------------------------------------------+
+
++-------------------+---------+-----------------------+
+|snapshot_id        |operation|committed_at           |
++-------------------+---------+-----------------------+
+|8410836363338346929|overwrite|2026-12-07 18:23:05.909|
+|2265518935211078443|overwrite|2026-12-07 18:29:31.874|
+|6773613817122208719|overwrite|2026-12-08 11:36:57.41 |
++-------------------+---------+-----------------------+
+
+[2026-12-08T11:37:22Z] [silver] done in 191.1s

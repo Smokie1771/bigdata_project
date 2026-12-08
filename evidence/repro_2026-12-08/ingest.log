@@ -1,0 +1,12 @@
+[2026-12-08T11:33:10Z] [ingest] namespace=user-a-reshotkin-ece pod=sncf-ingest-bronze-mzfc4 bucket=user-a-reshotkin-ece prefix=s3://user-a-reshotkin-ece/sncf-tgv/bronze/ingest_date=2026-12-08
+[2026-12-08T11:33:10Z] [ingest] GET https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets/regularite-mensuelle-tgv-aqst/exports/csv?delimiter=%3B
+[2026-12-08T11:33:17Z] [ingest] uploaded regularite_mensuelle_tgv.csv size=2909048B sha256=ea35772466b6c14a601bd9618ade2fd62af6620b4a91ece529ef65ccf8e5a559
+[2026-12-08T11:33:17Z] [ingest] GET https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets/gares-de-voyageurs/exports/csv?delimiter=%3B
+[2026-12-08T11:33:22Z] [ingest] uploaded gares_voyageurs.csv size=264749B sha256=3142bcb5a1f788350080b89afef5375a3fcc1cfa32a1bd49778a0aaa99244e74
+[2026-12-08T11:33:27Z] [ingest] uploaded station_aliases.csv size=1093B sha256=3bd36fed2abdc27b9330b4c4f996478c81da117e32f6c251066001010438cf59
+[2026-12-08T11:33:36Z] [ingest] raw dataset total size = 3174890 bytes (limit 1-5 MB)
+2026-12-08 11:33:31        896 sncf-tgv/bronze/ingest_date=2026-12-08/_manifest.json
+2026-12-08 11:33:22     264749 sncf-tgv/bronze/ingest_date=2026-12-08/gares_voyageurs.csv
+2026-12-08 11:33:16    2909048 sncf-tgv/bronze/ingest_date=2026-12-08/regularite_mensuelle_tgv.csv
+2026-12-08 11:33:26       1093 sncf-tgv/bronze/ingest_date=2026-12-08/station_aliases.csv
+[2026-12-08T11:33:41Z] [ingest] done
