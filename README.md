@@ -14,7 +14,7 @@ Quota utilisé : environ 1,3 Gi de mémoire et 1 CPU libres pour les Jobs. Tout 
 | Téléchargement | 2026-12-07 (export CSV, `ingest_date=2026-12-07`) | 2026-12-07 |
 | Taille brute | 2 909 048 octets, 12 907 lignes × 26 colonnes | 264 749 octets, 2 792 lignes |
 
-S'y ajoute `src/reference/station_aliases.csv` (1 093 octets, table d'alias écrite par l'équipe). **Total brut : 3 174 890 octets (3,0 Mo).**
+S'y ajoute `src/reference/station_aliases.csv` (1 093 octets, table d'alias écrite par l'auteur). **Total brut : 3 174 890 octets (3,0 Mo).**
 Les SHA-256 sont dans `s3://user-a-reshotkin-ece/sncf-tgv/bronze/ingest_date=2026-12-07/_manifest.json`.
 
 **Problématique** : quelles liaisons TGV ont la plus forte part de trains arrivés avec plus de 15 min de retard sur

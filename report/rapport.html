@@ -45,7 +45,7 @@
 <div class="page">
 <h1>Ponctualité des TGV 2018-2025 : un pipeline bronze / silver / gold sur Onyxia</h1>
 <div class="meta">
-  <b>Ecosystème Big Data II</b> · Groupe <b>Gr__</b> · <b>RESHOTKIN Alexander</b> (seul) ·
+  <b>Ecosystème Big Data II</b> · <b>RESHOTKIN Alexander</b> (seul) ·
   Onyxia : <span class="mono">a-reshotkin-ece</span> (namespace et bucket <span class="mono">user-a-reshotkin-ece</span>) ·
   Dépôt Git : <span class="mono">https://github.com/Smokie1771/bigdata_project</span>
 </div>
@@ -66,7 +66,7 @@ alors que la définition SNCF du « retard » (<span class="mono">nb_train_retar
   <tr><th>Fichier brut (bronze)</th><th>Source, licence</th><th class="n">Octets</th><th class="n">Lignes</th><th>Grain</th></tr>
   <tr><td><span class="mono">regularite_mensuelle_tgv.csv</span></td><td>data.sncf.com, <i>regularite-mensuelle-tgv-aqst</i>, ODbL</td><td class="n">2 909 048</td><td class="n">12 907 × 26</td><td>mois × service × gare départ × gare arrivée</td></tr>
   <tr><td><span class="mono">gares_voyageurs.csv</span></td><td>data.sncf.com, <i>gares-de-voyageurs</i>, ODbL</td><td class="n">264 749</td><td class="n">2 792 × 7</td><td>gare (nom, code UIC, position)</td></tr>
-  <tr><td><span class="mono">station_aliases.csv</span></td><td>écrit par l'équipe (dépôt Git)</td><td class="n">1 093</td><td class="n">14 × 3</td><td>nom SNCF → nom du référentiel</td></tr>
+  <tr><td><span class="mono">station_aliases.csv</span></td><td>écrit par l'auteur (dépôt Git)</td><td class="n">1 093</td><td class="n">14 × 3</td><td>nom SNCF → nom du référentiel</td></tr>
   <tr><th colspan="2">Total brut, téléchargé le 2026-12-07 (SHA-256 dans <span class="mono">_manifest.json</span>)</th><th class="n">3 174 890</th><th colspan="2"></th></tr>
 </table>
 <p class="small"><b>Schéma utile de la régularité</b> : <span class="mono">date</span> (AAAA-MM), <span class="mono">service</span>
@@ -265,9 +265,10 @@ changeraient pas : les taux sont des sommes, donc additifs. En revanche, la conc
 <!-- ============================== PAGE 4 ============================== -->
 <div>
 <h2>7. Preuves (dossier <span class="mono">evidence/</span> du dépôt)</h2>
-<p class="small">Toutes les captures montrent l'identifiant Onyxia <span class="mono">a-reshotkin-ece</span> et/ou le namespace
-<span class="mono">user-a-reshotkin-ece</span>, ainsi que la date et l'heure (UTC et Paris), dans le terminal JupyterLab du service
-Onyxia <span class="mono">jupyter-pyspark-771213</span>. Les traces complètes des Jobs sont dans <span class="mono">evidence/logs/</span>.</p>
+<p class="small">Les captures de terminal (01-06, 09-11) montrent l'identifiant Onyxia <span class="mono">a-reshotkin-ece</span>, le namespace
+<span class="mono">user-a-reshotkin-ece</span> et la date et l'heure (UTC et Paris), dans le terminal JupyterLab du service
+Onyxia <span class="mono">jupyter-pyspark-771213</span>. Les captures 07-08 (interface Onyxia) montrent le bucket et la date de dépôt des objets.
+Les traces complètes des Jobs sont dans <span class="mono">evidence/logs/</span>.</p>
 <table>
   <tr><th>Fichier</th><th>Contenu</th></tr>
   <tr><td class="mono">01_s3_bronze_raw.png</td><td>Bucket S3, données brutes : 4 objets, 3,0 Mio, manifeste, métadonnées SHA-256</td></tr>
